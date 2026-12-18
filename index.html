@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study Shelf – free books to study</title>
+<meta name="claude:search" content="Study Shelf is a book finder for students. A clickable shelf of book spines filters a hand-picked collection of free textbooks and classics by subject, with cover cards, instant search, a surprise-me button and one-click search across Open Library, Project Gutenberg and Internet Archive. Similar to a free ebook directory.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef0f8;--bg2:#e3e7f5;--surface:#fff;--ink:#141a3a;--muted:#59618a;--line:#cdd3ea;--btn:#141a3a;--btn-ink:#fff;--shelf:#b9c0e0;--glow:rgba(70,90,220,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1431;--bg2:#161c45;--surface:#1a2150;--ink:#eef0fb;--muted:#a4abd0;--line:#2c3570;--btn:#eef0fb;--btn-ink:#0f1431;--shelf:#2c3570;--glow:rgba(120,140,255,.18)}}
+:root[data-theme="dark"]{--bg:#0f1431;--bg2:#161c45;--surface:#1a2150;--ink:#eef0fb;--muted:#a4abd0;--line:#2c3570;--btn:#eef0fb;--btn-ink:#0f1431;--shelf:#2c3570;--glow:rgba(120,140,255,.18)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;color:var(--ink);font:17px/1.6 Literata,Georgia,serif;background:radial-gradient(900px 420px at 80% -10%,var(--glow),transparent 70%),radial-gradient(700px 380px at -10% 10%,var(--glow),transparent 70%),var(--bg);min-height:100vh}
+h1,h2,h3,button,input,.sans{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+:focus-visible{outline:3px solid #7aa2ff;outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 20px 64px}
+nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+.brand{font-weight:800;font-size:1.25rem;letter-spacing:-.01em}
+.theme{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:.88rem;cursor:pointer}
+h1{font-size:clamp(2.4rem,7.5vw,5rem);line-height:.98;letter-spacing:-.035em;font-weight:800;margin:0 0 14px;max-width:14ch}
+.lede{color:var(--muted);max-width:52ch;margin:0 0 26px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.field{flex:1 1 300px;display:flex;align-items:center;gap:10px;background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:0 16px;box-shadow:6px 6px 0 var(--ink)}
+.field input{flex:1;border:0;background:transparent;color:var(--ink);font-size:1.15rem;padding:16px 0;min-width:0}
+.field input:focus-visible{outline:none}
+.field:focus-within{outline:3px solid #7aa2ff;outline-offset:3px}
+kbd{font:.8rem "Bricolage Grotesque",sans-serif;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--muted)}
+.surprise{border:2px solid var(--ink);background:var(--btn);color:var(--btn-ink);border-radius:14px;padding:0 22px;font-weight:700;font-size:1rem;cursor:pointer;min-height:56px}
+.shelf{display:flex;align-items:flex-end;gap:7px;overflow-x:auto;padding:14px 4px 0;border-bottom:14px solid var(--shelf);border-radius:2px;margin-bottom:10px;scrollbar-width:none}
+.spine{flex:0 0 auto;width:58px;border:0;border-radius:6px 6px 2px 2px;color:#101533;font-weight:800;font-size:.98rem;letter-spacing:.01em;writing-mode:vertical-rl;padding:16px 0;cursor:pointer;background:var(--c);box-shadow:inset 7px 0 0 rgba(255,255,255,.28),inset -3px 0 0 rgba(0,0,0,.14);transition:transform .2s ease}
+.spine:hover{transform:translateY(-9px)}
+.spine[aria-pressed=true]{transform:translateY(-22px) rotate(-2deg)}
+.shelfnote{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;margin:0 0 26px}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.book{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cover{position:relative;aspect-ratio:3/3.6;padding:18px 16px;color:#101533;background:var(--c);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.cover::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.2) 0 2px,transparent 2px 14px);mask-image:linear-gradient(160deg,#000,transparent 65%);-webkit-mask-image:linear-gradient(160deg,#000,transparent 65%)}
+.cover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:rgba(0,0,0,.18)}
+.cover h3{position:relative;margin:0 0 0 8px;font-size:1.32rem;line-height:1.1;letter-spacing:-.015em;font-weight:800}
+.cover .a{position:relative;margin-left:8px;font-size:.86rem;font-weight:500}
+.info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.src{font-size:.84rem;color:var(--muted);flex:1}
+a.read{text-align:center;text-decoration:none;background:var(--btn);color:var(--btn-ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:700;border-radius:8px;padding:10px}
+a.read:hover{background:var(--c);color:#101533}
+.empty{grid-column:1/-1;padding:26px;border:2px dashed var(--line);border-radius:12px;color:var(--muted)}
+.feature{display:grid;grid-template-columns:200px 1fr;gap:26px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:34px}
+.feature .cover{border-radius:6px}
+.feature h2{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2.3rem);letter-spacing:-.02em;line-height:1.1}
+.feature .kick{margin:0 0 6px;font:600 .9rem "Bricolage Grotesque",sans-serif;color:var(--muted)}
+.feature .by{margin:0;color:var(--muted)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.feature a.read{padding:11px 22px}
+.ghost{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:9px 14px;font-weight:700;font-size:.95rem;cursor:pointer}
+.ghost[aria-pressed="true"]{background:var(--c);color:#101533;border-color:var(--c)}
+.mine{margin-bottom:34px}
+.mine h2{font-size:1.3rem;margin:0 0 10px}
+.mine ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mine li{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-left:10px solid var(--c);border-radius:6px;padding:10px 12px}
+.mine li span{flex:1;min-width:0}
+.mine a.read{padding:8px 14px}
+.mine .ghost{padding:6px 12px;font-size:.88rem}
+.web{margin-top:56px;padding:28px;border-radius:16px;background:var(--bg2);border:1px solid var(--line)}
+.web h2{margin:0 0 6px;font-size:1.7rem;letter-spacing:-.02em}
+.web p{margin:0 0 18px;color:var(--muted)}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.links a{background:var(--surface);color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:11px 16px;font-weight:600;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.links a:hover{border-color:var(--ink)}
+footer{margin-top:30px;color:var(--muted);font-size:.85rem;max-width:70ch}
+.flash{animation:fl 1.4s ease}
+@keyframes fl{0%,60%{box-shadow:0 0 0 4px #7aa2ff}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.spine,.flash{transition:none;animation:none}}
+@media (max-width:520px){.field{box-shadow:4px 4px 0 var(--ink)}kbd{display:none}.surprise{flex:1}.feature{grid-template-columns:1fr}.feature .cover{max-width:190px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><span class="brand">Study Shelf</span><button class="theme" id="theme" type="button">Switch theme</button></nav>
+
+<h1>Free books, one shelf.</h1>
+<p class="lede">Pick a subject from the shelf or search by title. Every book here is free and legal to read online.</p>
+
+<section class="feature" id="feature" aria-label="Book of the day"></section>
+
+<div class="bar">
+<label class="field"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="Search “calculus”, “python”, “Darwin”…" aria-label="Search books"><kbd>/</kbd></label>
+<button class="surprise" id="surprise" type="button">Surprise me</button>
+</div>
+
+<section class="mine" id="mine" hidden><h2>My reading list</h2><ul id="mylist"></ul></section>
+
+<div class="shelf" id="shelf" role="group" aria-label="Choose a subject"></div>
+<div class="shelfnote"><span id="count" aria-live="polite"></span><span id="which"></span></div>
+
+<ul class="grid" id="list"></ul>
+
+<section class="web">
+<h2>Not on the shelf yet?</h2>
+<p id="webhint"></p>
+<div class="links" id="links"></div>
+</section>
+
+<footer>Links lead to the publishers’ own free editions or to public-domain copies. Check each book’s page for its licence before reusing or reselling it.</footer>
+</div>
+
+<script>
+var SUBJ={"Maths":"#ff8a5c","Science":"#4be3a1","Computer science":"#62b0ff","Economics":"#cf8cff","Humanities":"#ffcb5c","School (India)":"#3fd8df"};
+var H={"All":210,"Maths":170,"Science":200,"Computer science":185,"Economics":155,"Humanities":195,"School (India)":165};
+var OL="ol",PG="pg";
+var B=[
+["Calculus (Volumes 1–3)","OpenStax","Maths","Free textbook, open licence","https://openstax.org/subjects/math",OL],
+["Calculus Made Easy","Silvanus P. Thompson","Maths","Public domain","",PG],
+["Elements","Euclid","Maths","Public domain","",PG],
+["Linear Algebra Done Wrong","Sergei Treil","Maths","Free PDF from the author","",OL],
+["Mathematics for Machine Learning","Deisenroth, Faisal, Ong","Maths","Free PDF from the authors","https://mml-book.github.io/",OL],
+["University Physics","OpenStax","Science","Free textbook, open licence","https://openstax.org/subjects/science",OL],
+["The Feynman Lectures on Physics","Richard Feynman","Science","Free online edition","https://www.feynmanlectures.caltech.edu/",OL],
+["Chemistry 2e","OpenStax","Science","Free textbook, open licence","https://openstax.org/subjects/science",OL],
+["Biology 2e","OpenStax","Science","Free textbook, open licence","https://openstax.org/subjects/science",OL],
+["On the Origin of Species","Charles Darwin","Science","Public domain","",PG],
+["Think Python","Allen B. Downey","Computer science","Free online edition","https://greenteapress.com/wp/think-python-2e/",OL],
+["Automate the Boring Stuff with Python","Al Sweigart","Computer science","Free online edition","https://automatetheboringstuff.com/",OL],
+["Eloquent JavaScript","Marijn Haverbeke","Computer science","Free online edition","https://eloquentjavascript.net/",OL],
+["Pro Git","Scott Chacon, Ben Straub","Computer science","Free online edition","https://git-scm.com/book",OL],
+["The Linux Command Line","William Shotts","Computer science","Free online edition","https://linuxcommand.org/tlcl.php",OL],
+["Structure and Interpretation of Computer Programs","Abelson, Sussman","Computer science","Free PDF from MIT","https://web.mit.edu/6.001/6.037/sicp.pdf",OL],
+["Operating Systems: Three Easy Pieces","Arpaci-Dusseau","Computer science","Free online edition","https://pages.cs.wisc.edu/~remzi/OSTEP/",OL],
+["Algorithms","Jeff Erickson","Computer science","Free online edition","https://jeffe.cs.illinois.edu/teaching/algorithms/",OL],
+["An Introduction to Statistical Learning","James, Witten, Hastie, Tibshirani","Computer science","Free PDF from the authors","https://www.statlearning.com/",OL],
+["Deep Learning","Goodfellow, Bengio, Courville","Computer science","Free online edition","https://www.deeplearningbook.org/",OL],
+["Principles of Economics","OpenStax","Economics","Free textbook, open licence","https://openstax.org/subjects/business",OL],
+["The Wealth of Nations","Adam Smith","Economics","Public domain","",PG],
+["Psychology 2e","OpenStax","Humanities","Free textbook, open licence","https://openstax.org/subjects/social-sciences",OL],
+["Introduction to Sociology","OpenStax","Humanities","Free textbook, open licence","https://openstax.org/subjects/social-sciences",OL],
+["The Republic","Plato","Humanities","Public domain","",PG],
+["Meditations","Marcus Aurelius","Humanities","Public domain","",PG],
+["Pride and Prejudice","Jane Austen","Humanities","Public domain","",PG],
+["Arthashastra","Kautilya (trans. R. Shamasastry)","Humanities","Public domain","",OL],
+["NCERT textbooks, Classes 1–12","NCERT","School (India)","Free from the publisher","https://ncert.nic.in/textbook.php",OL]
+];
+var enc=encodeURIComponent,sel="All",$=function(i){return document.getElementById(i)};
+function url(b){if(b[4])return b[4];
+ return b[5]===PG?"https://www.gutenberg.org/ebooks/search/?query="+enc(b[0]+" "+b[1].split(" ").pop()):"https://openlibrary.org/search?has_fulltext=true&q="+enc(b[0])}
+function shelf(){var s=$("shelf");s.innerHTML="";
+ ["All"].concat(Object.keys(SUBJ)).forEach(function(n){var b=document.createElement("button");b.type="button";b.className="spine";
+  b.style.setProperty("--c",SUBJ[n]||"#e8ebff");b.style.height=H[n]+"px";b.textContent=n;
+  b.setAttribute("aria-pressed",n===sel);b.onclick=function(){sel=n;shelf();render()};s.appendChild(b)})}
+function render(){
+ var q=$("q").value.trim().toLowerCase(),out=B.filter(function(b){
+  return(sel==="All"||b[2]===sel)&&(!q||(b[0]+" "+b[1]+" "+b[2]).toLowerCase().indexOf(q)>-1)});
+ $("count").textContent=out.length+(out.length===1?" book":" books");
+ $("which").textContent=sel==="All"?"Showing every subject":"Shelf: "+sel;
+ var l=$("list");l.innerHTML="";
+ if(!out.length)l.innerHTML='<li class="empty">Nothing on this shelf matches. Try the library search below, which looks across millions of free books.</li>';
+ out.forEach(function(b){var li=document.createElement("li");li.className="book";li.style.setProperty("--c",SUBJ[b[2]]);
+  li.innerHTML='<div class="cover"><h3></h3><span class="a"></span></div><div class="info"><div class="src"></div><a class="read" target="_blank" rel="noopener">Read free</a><button class="ghost" type="button"></button></div>';
+  li.querySelector("h3").textContent=b[0];li.querySelector(".a").textContent=b[1];
+  li.querySelector(".src").textContent=b[2]+" · "+b[3];
+  var a=li.querySelector("a");a.href=url(b);a.setAttribute("aria-label","Read "+b[0]+" free");saveBtn(li.querySelector(".ghost"),b);l.appendChild(li)});
+ libs()}
+function libs(){var q=$("q").value.trim(),t=enc(q||"textbook");
+ var L=[["Open Library","https://openlibrary.org/search?has_fulltext=true&q="+t],["Project Gutenberg","https://www.gutenberg.org/ebooks/search/?query="+t],
+ ["Internet Archive","https://archive.org/search?query="+t+"&sin=TXT"],["Open-access academic books","https://directory.doabooks.org/discover?query="+t],
+ ["Google Books (free)","https://www.google.com/search?tbm=bks&tbs=bkv:f&q="+t]];
+ $("links").innerHTML="";L.forEach(function(x){var a=document.createElement("a");a.href=x[1];a.textContent=x[0];a.target="_blank";a.rel="noopener";$("links").appendChild(a)});
+ $("webhint").textContent=q?"Search “"+q+"” across the big free libraries. Each opens in a new tab.":"Type a title or topic above, then choose a library. Each opens in a new tab with free-to-read results."}
+var KEY="studyshelf-saved",cache=null;
+function saved(){if(!cache){try{cache=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){cache=[]}}return cache}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(cache))}catch(e){}}
+function toggle(t){var a=saved(),i=a.indexOf(t);if(i>-1)a.splice(i,1);else a.push(t);store();mine();render();feature()}
+function saveBtn(btn,b){var s=saved().indexOf(b[0])>-1;btn.setAttribute("aria-pressed",s);btn.textContent=s?"Saved ✓":"Save for later";btn.style.setProperty("--c",SUBJ[b[2]]);btn.onclick=function(){toggle(b[0])}}
+function mine(){var a=saved(),u=$("mylist");u.innerHTML="";$("mine").hidden=!a.length;
+ B.filter(function(b){return a.indexOf(b[0])>-1}).forEach(function(b){var li=document.createElement("li");li.style.setProperty("--c",SUBJ[b[2]]);
+  li.innerHTML='<span></span><a class="read" target="_blank" rel="noopener">Read</a><button class="ghost" type="button">Remove</button>';
+  li.querySelector("span").textContent=b[0]+" — "+b[1];li.querySelector("a").href=url(b);li.querySelector(".ghost").onclick=function(){toggle(b[0])};u.appendChild(li)})}
+function feature(){var d=Math.floor(Date.now()/864e5),b=B[d%B.length],f=$("feature");f.style.setProperty("--c",SUBJ[b[2]]);
+ f.innerHTML='<div class="cover"><h3></h3><span class="a"></span></div><div><p class="kick">Book of the day</p><h2></h2><p class="by"></p><div class="acts"><a class="read" target="_blank" rel="noopener">Read free</a><button class="ghost" type="button"></button></div></div>';
+ f.querySelector("h3").textContent=b[0];f.querySelector(".a").textContent=b[1];f.querySelector("h2").textContent=b[0];
+ f.querySelector(".by").textContent=b[1]+" · "+b[2]+" · "+b[3];f.querySelector("a").href=url(b);saveBtn(f.querySelector(".ghost"),b)}
+$("q").addEventListener("input",render);
+$("surprise").onclick=function(){sel="All";$("q").value="";shelf();render();var items=document.querySelectorAll(".book"),e=items[Math.floor(Math.random()*items.length)];
+ e.scrollIntoView({behavior:"smooth",block:"center"});e.classList.add("flash");setTimeout(function(){e.classList.remove("flash")},1500)};
+document.addEventListener("keydown",function(e){if(e.key==="/"&&document.activeElement!==$("q")){e.preventDefault();$("q").focus()}});
+$("theme").onclick=function(){var r=document.documentElement,d=r.getAttribute("data-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");r.setAttribute("data-theme",d==="dark"?"light":"dark")};
+shelf();render();mine();feature();
+</script>
+</body>
+</html>
